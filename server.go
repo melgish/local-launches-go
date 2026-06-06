@@ -69,8 +69,6 @@ func serve(portNumber string, interval time.Duration, logRequests bool) {
 		}
 	})
 
-
-
 	log.Printf("Starting server on %s\n", portNumber)
 	log.Fatal(http.ListenAndServe(":"+portNumber, nil))
 }

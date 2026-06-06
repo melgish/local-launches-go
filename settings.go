@@ -22,6 +22,15 @@ type Settings struct {
 	RefreshInterval time.Duration
 }
 
+// GetPort returns the port from environment variable or default value.
+func getPort() string {
+	str := os.Getenv(EnvHttpPort)
+	if str != "" {
+		return str
+	}
+	return DefHttpPort
+}
+
 func loadSettings() Settings {
 	settings := Settings{
 		HttpPort:        DefHttpPort,
@@ -29,12 +38,9 @@ func loadSettings() Settings {
 		RefreshInterval: DefRefreshInterval,
 	}
 
-	str := os.Getenv(EnvHttpPort)
-	if str != "" {
-		settings.HttpPort = str
-	}
+	settings.HttpPort = getPort()
 
-	str = os.Getenv(EnvLogRequests)
+	str := os.Getenv(EnvLogRequests)
 	if str != "" {
 		// Anything other than "true" will be considered false.
 		settings.LogRequests = str == "true"

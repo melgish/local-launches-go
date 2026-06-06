@@ -16,8 +16,9 @@ RUN CGO_ENABLED=0 GOOS=linux go build -a -ldflags="-s -w" -o ./local-launches
 # Final stage
 FROM scratch
 WORKDIR /app
-COPY --from=build /usr/bin/curl /usr/bin/curl
 COPY --from=build /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/
 COPY --from=build /build/local-launches .
 USER 65534:65534
 ENTRYPOINT ["/app/local-launches"]
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+  CMD ["/app/local-launches", "check"]

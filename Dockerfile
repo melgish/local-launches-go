@@ -1,3 +1,4 @@
+# spell-checker: ignore ldflags
 FROM golang:1.26.4-trixie AS build
 WORKDIR /build
 
@@ -10,11 +11,12 @@ COPY *.go ./
 COPY www/* ./www/
 
 # Build
-RUN CGO_ENABLED=0 GOOS=linux go build -a -o ./local-launches
+RUN CGO_ENABLED=0 GOOS=linux go build -a -ldflags="-s -w" -o ./local-launches
 
 # Final stage
 FROM scratch
 WORKDIR /app
 COPY --from=build /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/
 COPY --from=build /build/local-launches .
+USER nobody
 ENTRYPOINT ["/app/local-launches"]

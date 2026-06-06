@@ -44,12 +44,12 @@ func loadSettings() Settings {
 	if str != "" {
 		duration, err := time.ParseDuration(str)
 		if err != nil {
-			settings.RefreshInterval = duration
-		} else {
 			// Log the error and fallback to the default refresh interval
 			// if the parsing fails.
 			log.Println("Invalid refresh interval. Using default.")
+			duration = DefRefreshInterval
 		}
+		settings.RefreshInterval = duration
 	}
 
 	return settings

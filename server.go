@@ -45,6 +45,11 @@ func serve(portNumber string, interval time.Duration, logRequests bool) {
 		w.Write(font)
 	})
 
+	// Docker health check endpoint.
+	http.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusNoContent)
+	})
+
 	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		if logRequests {
 			log.Println(r.RemoteAddr, r.URL.Path)
@@ -64,6 +69,6 @@ func serve(portNumber string, interval time.Duration, logRequests bool) {
 		}
 	})
 
-	log.Println("Starting server on " + portNumber)
+	log.Printf("Starting server on %s\n", portNumber)
 	log.Fatal(http.ListenAndServe(":"+portNumber, nil))
 }

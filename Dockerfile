@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/devcontainers/go:1-1.24-bookworm AS base
+FROM golang:1.26.4-trixie AS base
 WORKDIR /build
 COPY go.mod go.sum ./
 RUN go mod download

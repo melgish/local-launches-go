@@ -18,5 +18,5 @@ FROM scratch
 WORKDIR /app
 COPY --from=build /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/
 COPY --from=build /build/local-launches .
-USER nobody
+USER 65534:65534
 ENTRYPOINT ["/app/local-launches"]

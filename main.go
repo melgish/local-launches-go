@@ -2,12 +2,14 @@ package main
 
 import (
 	"os"
+
+	"local-launches/internal/health"
 )
 
 func main() {
 	// Check for health-check command
 	if len(os.Args) > 1 && os.Args[1] == "check" {
-		healthCheckAndExit()
+		health.CheckAndExit(getPort())
 	}
 
 	settings := loadSettings()

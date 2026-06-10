@@ -19,11 +19,11 @@ docker build -t local-launches .  # Docker image (Go 1.26.4 trixie → scratch)
 ## Structure
 
 ```
-main.go       # entrypoint; dispatches `check` subcommand for Docker health
-server.go     # HTTP server, embeds www/ assets, renders template
-settings.go   # env var loading
-spaceFlightNow.go   # scraper for spaceflightnow.com/launch-schedule
-www/          # embedded assets (style.css, template.html, font)
+main.go                    # entrypoint; dispatches `check` subcommand for Docker health
+server.go                  # HTTP server, embeds www/ assets, renders template
+spaceFlightNow.go          # scraper for spaceflightnow.com/launch-schedule
+www/                       # embedded assets (style.css, template.html, font)
+internal/config/   # env var loading (singleton: Get(), MustGet(), GetPort())
 internal/health/   # health-check subcommand
 ```
 

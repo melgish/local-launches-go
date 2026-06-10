@@ -2,6 +2,6 @@
 **/*
 
 # Allow go and template source
-!*.go
 !go.*
+!**/*.go
 !www/*

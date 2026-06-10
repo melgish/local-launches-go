@@ -7,8 +7,7 @@ COPY go.mod go.sum ./
 RUN go mod download
 
 # Copy Source
-COPY *.go ./
-COPY www/* ./www/
+COPY . ./
 
 # Build
 RUN CGO_ENABLED=0 GOOS=linux go build -a -ldflags="-s -w" -o ./local-launches

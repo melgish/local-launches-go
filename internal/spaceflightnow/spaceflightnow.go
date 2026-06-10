@@ -34,7 +34,8 @@ const (
 )
 
 var (
-	siteFilter = regexp.MustCompile(`(?i)(canaveral|kennedy|patrick)`)
+	siteFilter  = regexp.MustCompile(`(?i)(canaveral|kennedy|patrick)`)
+	whiteSpace  = regexp.MustCompile(`\s+`)
 )
 
 var (
@@ -91,7 +92,7 @@ func findOneAndTrim(node *html.Node, xpath string) string {
 	child := htmlquery.FindOne(node, xpath)
 	if child != nil {
 		text := htmlquery.InnerText(child)
-		text = regexp.MustCompile(`\s+`).ReplaceAllString(text, " ")
+		text = whiteSpace.ReplaceAllString(text, " ")
 		return strings.TrimSpace(text)
 	}
 	return ""

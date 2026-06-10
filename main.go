@@ -7,6 +7,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"sync"
 	"time"
 )
 
@@ -36,7 +37,7 @@ func updateLaunchesPeriodically(refreshInterval time.Duration, dataReady chan st
 	ticker := time.NewTicker(refreshInterval)
 	defer ticker.Stop()
 
-	once := true
+	var once sync.Once
 
 	for {
 		log.Println("Fetching launches...")
@@ -45,10 +46,9 @@ func updateLaunchesPeriodically(refreshInterval time.Duration, dataReady chan st
 			log.Printf("Failed to fetch launches: %v. Keeping previous data.", err)
 		} else {
 			log.Println("Launches updated successfully.")
-			if once {
+			once.Do(func() {
 				close(dataReady)
-				once = false
-			}
+			})
 		}
 
 		<-ticker.C

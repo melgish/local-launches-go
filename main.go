@@ -3,8 +3,11 @@ package main
 import (
 	"local-launches/internal/config"
 	"local-launches/internal/health"
+	"local-launches/internal/spaceflightnow"
+	"log"
 	"net/http"
 	"os"
+	"time"
 )
 
 func main() {
@@ -27,4 +30,27 @@ func main() {
 
 	// Start the HTTP server to serve the launch data
 	serve(settings.Port, settings.Refresh, settings.LogRequests)
+}
+
+func updateLaunchesPeriodically(refreshInterval time.Duration, dataReady chan struct{}) {
+	ticker := time.NewTicker(refreshInterval)
+	defer ticker.Stop()
+
+	once := true
+
+	for {
+		log.Println("Fetching launches...")
+		err := spaceflightnow.UpdateLaunches()
+		if err != nil {
+			log.Printf("Failed to fetch launches: %v. Keeping previous data.", err)
+		} else {
+			log.Println("Launches updated successfully.")
+			if once {
+				close(dataReady)
+				once = false
+			}
+		}
+
+		<-ticker.C
+	}
 }

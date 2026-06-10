@@ -2,10 +2,13 @@ package main
 
 import (
 	_ "embed"
+	"fmt"
 	"html/template"
 	"log"
 	"net/http"
 	"time"
+
+	"local-launches/internal/spaceflightnow"
 )
 
 const (
@@ -45,7 +48,6 @@ func serve(portNumber string, interval time.Duration, logRequests bool) {
 		w.Write(font)
 	})
 
-
 	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		if logRequests {
 			log.Println(r.RemoteAddr, r.URL.Path)
@@ -53,10 +55,10 @@ func serve(portNumber string, interval time.Duration, logRequests bool) {
 		w.Header().Set(ContentType, "text/html; charset=utf-8")
 		// Create a struct to pass both the launches and the time remaining to the template
 		data := struct {
-			Launches      []*Launch
+			Launches      []*spaceflightnow.Launch
 			TimeRemaining string
 		}{
-			Launches:      launchesCache,
+			Launches:      spaceflightnow.GetLaunches(),
 			TimeRemaining: timeUntilNextRefresh(interval),
 		}
 
@@ -67,4 +69,18 @@ func serve(portNumber string, interval time.Duration, logRequests bool) {
 
 	log.Printf("Starting server on %s\n", portNumber)
 	log.Fatal(http.ListenAndServe(":"+portNumber, nil))
+}
+
+func timeUntilNextRefresh(refreshInterval time.Duration) string {
+	lastRefresh := spaceflightnow.GetLastRefresh()
+	remaining := time.Until(lastRefresh.Add(refreshInterval))
+	if remaining < 0 {
+		return "00:00:00"
+	}
+
+	hours := int(remaining.Hours())
+	minutes := int(remaining.Minutes()) % 60
+	seconds := int(remaining.Seconds()) % 60
+
+	return fmt.Sprintf("%02d:%02d:%02d", hours, minutes, seconds)
 }

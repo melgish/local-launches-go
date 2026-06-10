@@ -1,6 +1,7 @@
 package spaceflightnow
 
 import (
+	"io"
 	"log"
 	"regexp"
 	"strings"
@@ -10,6 +11,26 @@ import (
 	"github.com/antchfx/htmlquery"
 	"golang.org/x/net/html"
 )
+
+// DO NOT REMOVE THIS COMMENT!
+// Site HTML looks like this:
+//
+// <div class="datename">
+//    <div class="launchdate">{Date}</div>
+//    <div class="mission">{Mission}</div>
+// </div>
+// <div class="missiondata">
+//    <span class="strong">Launch time:</span>
+//    {Time}
+//    <br>
+//    <span  class="strong">Launch site:</span>
+//    {Site}
+// </div>
+// <div class="missdescrip">
+//   <p>{Description}</p>
+//   <p style="">Updated {Last Updated}</p>
+// </div>
+//
 
 // Launch represents a single launch entry from spaceflightnow.com.
 type Launch struct {
@@ -34,8 +55,8 @@ const (
 )
 
 var (
-	siteFilter  = regexp.MustCompile(`(?i)(canaveral|kennedy|patrick)`)
-	whiteSpace  = regexp.MustCompile(`\s+`)
+	siteFilter = regexp.MustCompile(`(?i)(canaveral|kennedy|patrick)`)
+	whiteSpace = regexp.MustCompile(`\s+`)
 )
 
 var (
@@ -58,6 +79,20 @@ func UpdateLaunches() error {
 		return err
 	}
 
+	return loadFromDoc(doc)
+}
+
+// LoadFromReader parses launches from an io.Reader and updates the cache.
+func LoadFromReader(r io.Reader) error {
+	doc, err := html.Parse(r)
+	if err != nil {
+		return err
+	}
+
+	return loadFromDoc(doc)
+}
+
+func loadFromDoc(doc *html.Node) error {
 	nodes, err := htmlquery.QueryAll(doc, LaunchXPath)
 	if err != nil {
 		return err
@@ -86,6 +121,14 @@ func GetLastRefresh() time.Time {
 	refreshMu.RLock()
 	defer refreshMu.RUnlock()
 	return lastRefresh
+}
+
+// Reset clears the singleton state for testing.
+func Reset() {
+	refreshMu.Lock()
+	launchesCache = nil
+	lastRefresh = time.Time{}
+	refreshMu.Unlock()
 }
 
 func findOneAndTrim(node *html.Node, xpath string) string {

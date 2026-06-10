@@ -6,8 +6,6 @@ import (
 	"log"
 	"net/http"
 	"time"
-
-	"local-launches/internal/health"
 )
 
 const (
@@ -47,8 +45,6 @@ func serve(portNumber string, interval time.Duration, logRequests bool) {
 		w.Write(font)
 	})
 
-	// Docker health check endpoint.
-	health.Register(http.DefaultServeMux)
 
 	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		if logRequests {

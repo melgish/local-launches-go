@@ -1,9 +1,9 @@
 package main
 
 import (
-	"os"
-
 	"local-launches/internal/health"
+	"net/http"
+	"os"
 )
 
 func main() {
@@ -13,6 +13,9 @@ func main() {
 	}
 
 	settings := loadSettings()
+
+	// Docker health check endpoint.
+	health.Register(http.DefaultServeMux)
 
 	dataReady := make(chan struct{})
 

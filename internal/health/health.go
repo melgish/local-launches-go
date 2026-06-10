@@ -5,23 +5,28 @@ import (
 	"net"
 	"net/http"
 	"os"
+	"time"
 )
-
-// Route to expose for docker health check
-const route = "/health"
 
 // Set up http handler for docker health check.
 func Register(mux *http.ServeMux) {
-	mux.HandleFunc(route, func(w http.ResponseWriter, r *http.Request) {
-		// 204 is enough to know it worked
+	mux.HandleFunc("GET /health", func(w http.ResponseWriter, r *http.Request) {
+		// 204 is enough to know it worked.
 		w.WriteHeader(http.StatusNoContent)
 	})
 }
 
 // Make local http request to check health.
 func CheckAndExit(port string) {
-	resp, err := http.Get("http://" + net.JoinHostPort("localhost", port) + route)
-	if (err == nil) {
+	addr := net.JoinHostPort("localhost", port)
+	CheckAndExitWithBaseURLAndClient("http://"+addr, &http.Client{Timeout: 5 * time.Second}, os.Exit)
+}
+
+// CheckAndExitWithBaseURLAndClient is the internal implementation.
+// Exposed for testing with injected client and exit function.
+func CheckAndExitWithBaseURLAndClient(baseURL string, client *http.Client, exit func(int)) {
+	resp, err := client.Get(baseURL + "/health")
+	if err == nil {
 		// There shouldn't be a body.
 		defer resp.Body.Close()
 	}
@@ -32,5 +37,5 @@ func CheckAndExit(port string) {
 	}
 
 	log.Printf("Health result %d", code)
-	os.Exit(code)
+	exit(code)
 }
